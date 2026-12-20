@@ -17,6 +17,9 @@ git clone ... / création de l'environnement / copie de .env.example
 
 ## Utilisation
 1. Ingestion : `python -m src.ingestion --path data/raw`
+   Indexation : `python -m src.indexing --reset` (test : `python -m src.indexing --query "Qu'est-ce que le RGPD ?"`)
+   Recherche : `python -m src.retrieval "Rôle du DHCP ?" --mode hybrid` (modes : vector, bm25, hybrid)
+   Évaluation du retrieval : `python -m eval.run_eval --details`
 2. Lancer l'API : `uvicorn src.api.main:app`
 3. Lancer l'interface : `streamlit run app/main.py`
 
