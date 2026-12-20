@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     chunk_overlap: int = 100
     data_dir: Path = Path("data/raw")
     chroma_dir: Path = Path("chroma_db")
+    collection_name: str = "cours"
 
 
 settings = Settings()

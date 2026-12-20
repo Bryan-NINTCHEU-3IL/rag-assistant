@@ -17,6 +17,7 @@ git clone ... / création de l'environnement / copie de .env.example
 
 ## Utilisation
 1. Ingestion : `python -m src.ingestion --path data/raw`
+   Indexation : `python -m src.indexing --reset` (test : `python -m src.indexing --query "Qu'est-ce que le RGPD ?"`)
 2. Lancer l'API : `uvicorn src.api.main:app`
 3. Lancer l'interface : `streamlit run app/main.py`
 
