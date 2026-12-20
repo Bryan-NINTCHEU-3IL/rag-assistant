@@ -4,7 +4,7 @@ from pathlib import Path
 
 import chromadb
 
-from src.chunking import Chunk
+from src.chunking import Chunk, format_citation
 from src.config import settings
 
 from .embedder import Embedder
@@ -27,9 +27,7 @@ class SearchResult:
 
     @property
     def citation(self) -> str:
-        start, end = self.metadata["page_start"], self.metadata["page_end"]
-        pages = f"p.{start}" if start == end else f"p.{start}-{end}"
-        return f"[{self.metadata['source']}, {pages}]"
+        return format_citation(self.metadata)
 
 
 class EmbeddingModelMismatch(RuntimeError):
@@ -97,6 +95,14 @@ class VectorStore:
         for meta in metadatas:
             counts[meta["source"]] = counts.get(meta["source"], 0) + 1
         return counts
+
+    def get_all(self) -> list[Chunk]:
+        """Tous les chunks indexés (texte et métadonnées), pour construire l'index BM25."""
+        data = self._collection.get(include=["documents", "metadatas"])
+        return [
+            Chunk(text=text, metadata=meta)
+            for text, meta in zip(data["documents"] or [], data["metadatas"] or [], strict=True)
+        ]
 
     def search(self, query: str, k: int = 5, subject: str | None = None) -> list[SearchResult]:
         """Renvoie les k chunks les plus proches de la question (filtre de matière optionnel)."""

@@ -1,11 +1,11 @@
 import argparse
-import logging
 import time
 from pathlib import Path
 
 from src.chunking import chunk_documents
 from src.config import settings
 from src.ingestion import load_directory
+from src.logging_setup import setup_logging
 
 from .embedder import E5Embedder
 from .store import VectorStore
@@ -18,10 +18,10 @@ def main() -> None:
     parser.add_argument("--query", help="Teste une question après l'indexation")
     parser.add_argument("--subject", help="Filtre la question de test par matière")
     parser.add_argument("-k", type=int, default=5)
+    parser.add_argument("-v", "--verbose", action="store_true", help="Logs détaillés")
     args = parser.parse_args()
 
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    setup_logging(args.verbose)
 
     print(f"Chargement du modèle {settings.embedding_model}...")
     store = VectorStore(E5Embedder())
@@ -43,6 +43,10 @@ def main() -> None:
     for source, count in sorted(store.sources().items()):
         print(f"{source:<45}{count:>8}")
     print(f"\nTotal dans l'index : {store.count()} chunks ({store.persist_dir})")
+
+    if args.query and store.count() == 0:
+        print("\nL'index est vide : lancez d'abord `python -m src.indexing --reset`.")
+        return
 
     if args.query:
         scope = f" (matière : {args.subject})" if args.subject else ""
